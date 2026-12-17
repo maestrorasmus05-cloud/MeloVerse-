@@ -52,12 +52,36 @@
     if(!term.trim())return;showPage("discover");$("#discoverHeading").textContent="Search: "+term;
     $("#searchStatus").textContent="Searching Audius…";$("#searchTracks").innerHTML="";$("#artistResults").innerHTML="";
     try{
-      const [tracks,users]=await Promise.all([
-        audius("/tracks/search",{query:term,limit:cfg.musicSearchLimit,sort_method:"relevant"}),
-        audius("/users/search",{query:term,limit:6,sort_method:"relevant"}).catch(()=>[])
-      ]);
-      searchTracks=tracks.map(normalize);queue=searchTracks;renderArtists(users);
-      $("#searchStatus").textContent=searchTracks.length?searchTracks.length+" tracks found on Audius. Select play to stream.":"No tracks found. Try another search.";
+      let tracks=[];
+      let users=[];
+      try {
+        tracks=await audius("/tracks/search",{query:term,limit:cfg.musicSearchLimit,sort_method:"relevant"});
+      } catch (err) {
+        console.warn("Audius track search failed; trying the public catalogue fallback.",err);
+      }
+      try { users=await audius("/users/search",{query:term,limit:6,sort_method:"relevant"}); } catch {}
+      searchTracks=tracks.map(normalize);
+      if(!searchTracks.length){
+        // Audius does not carry every mainstream release. Use iTunes metadata/previews
+        // as a clearly-labeled fallback so searches for artists absent from Audius aren't blank.
+        const fallbackUrl=new URL("https://itunes.apple.com/search");
+        fallbackUrl.search=new URLSearchParams({term,entity:"song",limit:"20"});
+        const fallbackResponse=await fetch(fallbackUrl);
+        if(fallbackResponse.ok){
+          const fallbackData=await fallbackResponse.json();
+          searchTracks=(fallbackData.results||[]).map(t=>({
+            trackId:"itunes-"+t.trackId,trackName:t.trackName,artistName:t.artistName,
+            artworkUrl100:t.artworkUrl100||"assets/cover-placeholder.svg",
+            previewUrl:t.previewUrl||"",collectionName:t.collectionName||"",audius:false
+          }));
+        }
+      }
+      queue=searchTracks;renderArtists(users);
+      $("#searchStatus").textContent=tracks.length
+        ? searchTracks.length+" tracks found. Audius streaming is available for Audius tracks."
+        : searchTracks.length
+          ? "No matching Audius uploads were found. Showing Apple Music catalogue previews instead."
+          : "No tracks found in either catalogue. Try another search.";
       renderTracks(searchTracks,"#searchTracks");
     }catch(err){$("#searchStatus").textContent="Audius could not be reached. Check your connection and try again.";$("#searchTracks").innerHTML='<div class="empty">Music search is temporarily unavailable.</div>';console.error(err)}
   }
@@ -67,11 +91,18 @@
     $("#playerTitle").textContent=track.trackName;$("#playerArtist").textContent=track.artistName;
     $("#playerArtwork").src=track.artworkUrl100||"assets/cover-placeholder.svg";$("#playPause").textContent="Ⅱ";
     try{
-      toast("Connecting to Audius…");
-      const url=new URL(cfg.audiusBaseUrl+"/tracks/"+encodeURIComponent(track.trackId)+"/stream");
-      const response=await fetch(url,{headers:{"x-api-key":cfg.audiusApiKey},redirect:"follow"});
-      if(!response.ok)throw new Error("Stream unavailable ("+response.status+")");
-      audio.src=response.url;await audio.play();
+      if(!track.audius){
+        if(!track.previewUrl)throw new Error("No preview available");
+        audio.src=track.previewUrl;
+        await audio.play();
+        toast("Playing an Apple Music preview.");
+      } else {
+        toast("Connecting to Audius…");
+        const url=new URL(cfg.audiusBaseUrl+"/tracks/"+encodeURIComponent(track.trackId)+"/stream");
+        const response=await fetch(url,{headers:{"x-api-key":cfg.audiusApiKey},redirect:"follow"});
+        if(!response.ok)throw new Error("Stream unavailable ("+response.status+")");
+        audio.src=response.url;await audio.play();
+      }
       const recent=store.read("recent").filter(t=>String(t.trackId)!==String(track.trackId));
       store.write("recent",[track,...recent].slice(0,30));
     }catch(err){toast("This track could not be streamed right now.");console.error(err)}
