@@ -144,31 +144,9 @@
       return;
     }
 
-    // Some browsers (notably iOS browsers) do not expose a web install prompt.
-    // A website cannot silently install itself or bypass the operating system.
-    const ua = navigator.userAgent || "";
-    const isIOS = /iPhone|iPad|iPod/i.test(ua) ||
-      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-    const isSamsung = /SamsungBrowser/i.test(ua);
-    const isFirefox = /Firefox/i.test(ua);
-    const isEdge = /Edg/i.test(ua);
-    const isSafari = /Safari/i.test(ua) && !/Chrome|CriOS|Edg|OPR|SamsungBrowser/i.test(ua);
-
-    let instructions;
-    if (isIOS) {
-      instructions = "To install MeloVerse on iPhone or iPad:\\n1. Tap the Share button in your browser.\\n2. Choose 'Add to Home Screen'.\\n3. Tap 'Add'.";
-    } else if (isSamsung) {
-      instructions = "Your browser has not provided its one-tap install prompt. Open the browser menu and choose 'Add page to' or 'Add to Home screen' if available.";
-    } else if (isFirefox) {
-      instructions = "Firefox has not provided a one-tap install prompt for this site. Open the browser menu and look for 'Install' or 'Add to Home screen'. If it is not offered, use a browser that supports PWA installation.";
-    } else if (isEdge) {
-      instructions = "Open the Edge menu and look for 'Apps' > 'Install this site as an app'.";
-    } else if (isSafari) {
-      instructions = "Open the Share menu and choose 'Add to Dock' (Mac) or 'Add to Home Screen' (iPhone/iPad).";
-    } else {
-      instructions = "This browser has not made its install feature available to this website. Open its menu and look for 'Install app' or 'Add to Home screen'. If no option appears, that browser or its current settings do not support installing this PWA.";
-    }
-    window.alert(instructions + "\\n\\nNote: MeloVerse cannot force-install an app from a website. Your browser and device must approve the installation.");
+    // No browser-menu detour. The native install sheet is shown above
+    // whenever this browser provides the beforeinstallprompt event.
+    toast("This browser has not made one-tap installation available for MeloVerse.");
   });
   if("serviceWorker" in navigator && location.protocol!=="file:") window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}));
   loadHome();
