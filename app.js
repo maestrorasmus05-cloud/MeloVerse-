@@ -113,6 +113,36 @@
   $("#progress").addEventListener("input",()=>{if(Number.isFinite(audio.duration))audio.currentTime=Number($("#progress").value)/100*audio.duration;});
   $("#volume").addEventListener("input",()=>audio.volume=Number($("#volume").value));
   audio.volume=.8; audio.addEventListener("ended",()=>stepQueue(1));
+  // PWA installation: supported browsers provide the native install prompt.
+  let installPrompt = null;
+  const installButton = $("#installApp");
+  const isInstalled = () => window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+  if (isInstalled()) installButton.hidden = true;
+  window.addEventListener("beforeinstallprompt", event => {
+    event.preventDefault();
+    installPrompt = event;
+    installButton.hidden = false;
+    installButton.textContent = "⇩ Install App";
+  });
+  window.addEventListener("appinstalled", () => {
+    installPrompt = null;
+    installButton.hidden = true;
+    toast("MeloVerse has been installed!");
+  });
+  installButton.addEventListener("click", async () => {
+    if (installPrompt) {
+      installPrompt.prompt();
+      const choice = await installPrompt.userChoice;
+      if (choice.outcome === "accepted") toast("MeloVerse installation started.");
+      installPrompt = null;
+      return;
+    }
+    if (isInstalled()) {
+      installButton.hidden = true;
+      return;
+    }
+    toast("In Chrome: tap ⋮, then 'Install app' or 'Add to Home screen'.");
+  });
   if("serviceWorker" in navigator && location.protocol!=="file:") window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}));
   loadHome();
 })();
