@@ -1,4 +1,4 @@
-const CACHE_NAME = "meloverse-shell-v2";
+const CACHE_NAME = "meloverse-shell-v3";
 const APP_SHELL = [
   "./", "./index.html", "./styles.css", "./config.js", "./app.js",
   "./manifest.webmanifest", "./assets/meloverse-icon.svg", "./assets/cover-placeholder.svg"
@@ -14,6 +14,18 @@ self.addEventListener("activate", event => {
 self.addEventListener("fetch", event => {
   const request = event.request;
   if (request.method !== "GET" || new URL(request.url).origin !== self.location.origin) return;
+  const url = new URL(request.url);
+  const alwaysFresh = request.mode === "navigate" || /\\.(js|css|webmanifest)$/.test(url.pathname);
+  if (alwaysFresh) {
+    event.respondWith(fetch(request, {cache:"no-store"}).then(response => {
+      if (response.ok && url.pathname.endsWith("/")) {
+        const copy = response.clone();
+        caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
+      }
+      return response;
+    }).catch(() => caches.match(request).then(cached => cached || caches.match("./index.html"))));
+    return;
+  }
   event.respondWith(caches.match(request).then(cached => cached || fetch(request).then(response => {
     if (response.ok) { const copy=response.clone(); caches.open(CACHE_NAME).then(cache=>cache.put(request,copy)); }
     return response;
