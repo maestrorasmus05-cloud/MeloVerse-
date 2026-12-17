@@ -51,7 +51,7 @@
     </section>
 
     <section id="discoverPage" class="page hidden">
-      <section class="section"><div class="section-heading"><div><span class="overline">SEARCH THE CATALOGUE</span><h2 id="discoverHeading">Discover music</h2></div></div><p id="searchStatus" class="muted">Search Audius for tracks and artists.</p><div id="artistResults" class="artist-grid"></div><div id="searchTracks" class="track-grid"></div></section>
+      <section class="section"><div class="section-heading"><div><span class="overline">SEARCH THE CATALOGUE</span><h2 id="discoverHeading">Discover music</h2></div></div><p id="searchStatus" class="muted">Search YouTube for official music videos and artists.</p><div id="artistResults" class="artist-grid"></div><div id="searchTracks" class="track-grid"></div></section>
     </section>
 
     <section id="radioPage" class="page hidden">
@@ -68,6 +68,7 @@
     <div class="player-volume"><span>🔊</span><input id="volume" type="range" min="0" max="1" step=".01" value=".8"></div>
   </footer>
   <audio id="audio" preload="none"></audio>
+  <div id="videoModal" class="video-modal hidden" role="dialog" aria-modal="true" aria-label="YouTube music player"><div class="video-modal-head"><strong id="videoModalTitle">Now playing</strong><button id="closeVideo" type="button" aria-label="Close player">✕</button></div><div class="video-frame-wrap"><iframe id="youtubeFrame" title="YouTube music player" src="about:blank" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div><p class="video-note">Playback is provided by YouTube. YouTube controls, ads and availability rules apply.</p></div>
   <div id="toast" role="status" aria-live="polite"></div>
   <script src="config.js"></script><script src="app.js?v=20261217-3"></script>
 </body></html>
