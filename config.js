@@ -1,13 +1,10 @@
-/*
- * MELOVERSE API CONFIGURATION
- * This project is static and requires NO database and NO API key.
- * To change providers, edit the URLs below. Do not put secret/private API keys
- * in this public file. Browser-side keys are visible to every visitor.
- */
+/* MeloVerse public API configuration.
+   Audius API keys are public client identifiers. Never place the API Bearer Token/secret here. */
 window.MELOVERSE_CONFIG = {
-  musicSearchEndpoint: "https://itunes.apple.com/search",
+  audiusBaseUrl: "https://api.audius.co/v1",
+  audiusApiKey: "0x35af5af86089a8bd3f9849ff56ab3e617e03d34e",
   radioDirectoryEndpoint: "https://de1.api.radio-browser.info/json/stations/search",
-  musicSearchLimit: 30,
-  homeSearchTerm: "global hits",
+  musicSearchLimit: 24,
+  homeTrendingLimit: 12,
   radioLimit: 30
 };
