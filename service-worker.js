@@ -1,4 +1,4 @@
-const CACHE_NAME = "meloverse-shell-v3";
+const CACHE_NAME = "meloverse-shell-v4";
 const APP_SHELL = [
   "./", "./index.html", "./styles.css", "./config.js", "./app.js",
   "./manifest.webmanifest", "./assets/meloverse-icon.svg", "./assets/cover-placeholder.svg"
