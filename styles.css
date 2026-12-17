@@ -11,3 +11,11 @@
 .install-button:hover{background:#2b3b2c;border-color:var(--lime)}
 .install-button:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
 @media(max-width:800px){.topbar-actions{width:100%;flex-wrap:wrap}.topbar-actions .search{max-width:none;min-width:190px}.install-button{width:100%}}
+
+/* Audius artist discovery */
+.artist-grid{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 18px}
+.artist-heading{width:100%;font-size:10px;letter-spacing:2px;font-weight:800;color:#8b9aa3;margin:8px 0 2px}
+.artist-chip{display:flex;align-items:center;gap:9px;max-width:240px;padding:8px 12px 8px 8px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--text);text-align:left}
+.artist-chip img{width:38px;height:38px;border-radius:50%;object-fit:cover}
+.artist-chip span{font-weight:700}.artist-chip small{color:var(--muted);font-size:11px}
+.artist-chip:hover{border-color:var(--lime)}
